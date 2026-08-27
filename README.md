@@ -1,5 +1,16 @@
 # `node ace codegen` never exits when a provider holds a refed handle
 
+> **Fixed for transmit in [`@adonisjs/transmit@3.0.2`](https://github.com/adonisjs/transmit/commit/206154d)**
+> — the provider now forces `pingInterval: false` when `app.getMode() === 'warmup'`, so the interval
+> is never created and there is nothing left to tear down. Reported as
+> [adonisjs/core#5143](https://github.com/adonisjs/core/issues/5143).
+>
+> **This repo stays pinned to 3.0.1 so it still reproduces.** Upgrading it to 3.0.2 makes
+> `node ace codegen` exit in about a second with the same `pingInterval: '30s'` config.
+>
+> The wider behaviour is unchanged: warmup still skips provider `shutdown` hooks, so any *other*
+> service resolved during warmup that holds a refed handle would keep the process alive the same way.
+
 Minimal reproduction: `node ace codegen` (added in `@adonisjs/core@7.5.0`) generates its files
 correctly, prints `Codegen files generated`, and then **never exits**. The process has to be killed.
 
